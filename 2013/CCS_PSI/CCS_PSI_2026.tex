@@ -1,0 +1,930 @@
+\proftrue
+
+
+\section{Performances et architecture des grues}
+\subsection{Le rôle des ports dans le transport mondial des marchandises}
+
+Le transport des marchandises (hydrocarbures, charbon, agroalimentaire, ciment, matériaux de construction, biens de consommation... ) à travers le monde est incontournable dans l’économie moderne. Excepté les matières premières, ces marchandises sont envoyées par conteneurs. Au port de Marseille (premier port français), 950 000 conteneurs transitent chaque année, soit 9 millions de tonnes de marchandises et 1 300 navires. Les conteneurs sont des boites standardisées, d’une masse maximale de 40 tonnes, permettant de transporter des marchandises du fournisseur au client par navire, train, camion, voire par avion, sans déballer la marchandise. Les navires « post-panamax » sont les plus gros navires de transport et peuvent embarquer jusqu’à 13 000 conteneurs.
+
+
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.48\linewidth]{fig_01_a}
+\includegraphics[width=.48\linewidth]{fig_01_b}
+\caption{Cargo porte-conteneurs et grues de chargement-déchargement \label{fig_01}}
+\end{figure}
+
+
+
+Pour rejoindre sa destination finale, un conteneur changera plusieurs fois de navire. Il sera déchargé puis rechargé
+par des grues dans des plateformes portuaires, véritables « hubs » du réseau maritime.
+Le temps d’immobilisation des navires à quai est donc un paramètre important du cout du transport. Ainsi
+les deux prestations principales attendues pour la grue sont la sécurité des hommes et des marchandises et la
+cadence de transfert. La figure \ref{fig_02} et le tableau \ref{tab_01} donnent les caractéristiques du cahier des charges partiel de la
+phase de déchargement.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.8\linewidth]{fig_02}
+\begin{itemize}
+\item FS1 : déplacer les conteneurs du navire vers les camions de transfert ;
+\item FS2 : assurer la sécurité du contenu du conteneur ;
+\item FS3 : fonctionner malgré des conditions météorologiques difficiles ;
+\item FS4 : assurer une cadence de transfert suffisamment rapide.
+\end{itemize}
+\caption{Diagramme partiel des interacteurs\label{fig_02}}
+\end{figure}
+
+\begin{table*}
+\centering
+%\textbf{Image d'origine}
+
+%\includegraphics[width=.8\linewidth]{tab_01}
+\caption{Cahier des charges partiel de la grue de chargement/déchargement \label{tab_01}}
+%\end{table}
+
+\small
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{p{.13\linewidth}p{.24\linewidth}p{.34\linewidth}p{.23\linewidth}}
+\hline
+\textbf{N\textsuperscript{o}} & \textbf{Expression} & \textbf{Critère} & \textbf{Niveau} \\
+\hline
+FS1
+& Déplacer les conteneurs du navire vers les camions de transfert
+& Masse maximale du conteneur & \SI{40}{tonnes} \\
+\cline{3-4}
+& & Altitude des conteneurs sur le navire par rapport au quai & \SI{-13}{m} à \SI{40}{m} \\
+\cline{3-4}
+& & Longueur $\times$ largeur du navire & \SI{400}{m} $\times$ \SI{50}{m} \\
+\cline{3-4}
+& & Précision du positionnement du conteneur & \SI{10}{cm} \\
+\hline
+FS2
+& Assurer la sécurité du contenu du conteneur
+& Accélération maximale du conteneur (verticale $\times$ horizontale)
+& \SI{1}{g} $\times$ \SI{0,5}{g} \\
+\hline
+FS3
+& Fonctionner malgré des conditions météorologiques difficiles
+& Stabilité du portique & Aucun renversement \\
+\cline{3-4}
+& & Plage de vitesse de vent autorisant les activités portuaires de déchargement
+& \SI{0}{km.h^{-1}} à \SI{120}{km.h^{-1}} \\
+\cline{3-4}
+& & Vitesse maximale du vent mesurée au cours des 100 dernières années
+& \SI{300}{km.h^{-1}} \\
+\hline
+FS4
+& Assurer une cadence de transfert suffisamment rapide
+& Cadence & \SI{2}{min} par conteneur en moyenne \\
+\hline
+\end{tabular}
+\normalsize
+\end{table*}
+
+L’objet de ce sujet est la validation de quelques-unes des performances qui contribuent à la réalisation de ces prestations.
+Le contexte est celui du port de Fos, l’un des deux quais de déchargement du port de Marseille. Il est équipé de 13 grues de chargement–déchargement, pour cargos de type « post-panamax », fonctionnant 23 heures sur 24,
+7 jours sur 7. Il y a quelques années, les équipements étant devenus vétustes, le port a engagé la modernisation des chaines
+de motorisation et des systèmes de commande des grues pour en améliorer la fiabilité et la cadence.
+Ce sujet s’inscrit en partie \ref{sec-2-validation} et partie \ref{sec-3-tenuemec} dans cette démarche de validation des nouveaux équipements en
+vérifiant la stabilité mécanique de la grue sur ses appuis et en étudiant le risque de basculement lors du levage
+des conteneurs et par grand vent, et se poursuit par une étude prospective de l’automatisation du pilotage des
+grues dans la partie \ref{sec-4-automatisation}.
+
+
+\subsection{Architecture d'une grue et performances souhaitées des nouvelles motorisations \label{sec-1b-performances}}
+Les grues (voir figure \ref{fig_03}) sont constituées d’un portique (structure métallique) dont les quatre pieds peuvent se
+déplacer sur deux rails, d’un chariot de levage et d’un « spreader » (voir figure \ref{fig_05}), situé à l’extrémité des câbles,
+permettant de s’arrimer au conteneur par un verrouillage aux quatre coins supérieurs.
+
+Chaque grue de déchargement assure trois mouvements principaux de translation du conteneur : un mouvement appelé « translation », horizontal et parallèle au quai (suivant~$\vect{x}$), un mouvement appelé « direction », horizontal
+et perpendiculaire au quai (suivant~$\vect{y}$) et un mouvement de « levage », vertical (suivant $\vect{z}$).
+Le mouvement de translation est assuré par quatre moteurs implantés dans chaque pied de la grue (soit 16 moteurs au total), permettant à l’ensemble de la grue de se déplacer le long de deux rails. Le mouvement de
+direction est assuré par un chariot motorisé se déplaçant sur le portique. Le mouvement de levage est assuré par
+un treuil et un moufle de douze câbles.
+
+Lors du déchargement d’un conteneur, le spreader est posé à plat sur le conteneur puis verrouillé (cette opération
+dure environ \SI{5}{s}). Un premier mouvement de levage extrait le conteneur des glissières de guidage du bateau.
+Une fois en hauteur, le mouvement de direction déplace le conteneur du coté du quai. Il est alors posé sur un camion, déverrouillé du spreader (cette opération dure environ \SI{5}{s}), puis évacué vers la zone de stockage arrière.
+
+\subsubsection*{Éléments de cahier des charges de la nouvelle motorisation}
+\begin{itemize}
+\item \textbf{translation :} vitesse maximale $V_{\text{tm}} = \SI{0,75}{m.s^{-1}}$, accélération maximale 
+$\gamma_{\text{tm}} = \SI{0,1}{m.s^{-2}}$. La motorisation doit pouvoir déplacer la grue malgré une force du vent sur le portique $F_{\text{vent}} = \SI{400}{kN}$. La masse du portique vaut $M_p = \SI{1 080}{tonnes}$;
+\item \textbf{direction :} vitesse maximale $V_{dm} = \SI{2,5}{m.s^{-1}}$, accélération maximale 
+$\gamma_{\text{dm}} = \SI{0,6}{m.s^{-2}}$ pour un chariot de masse $M_{\text{ch}}= \SI{27}{tonnes}$ ;
+\item \textbf{levage :} vitesse maximale $V_{\text{lmv}} = \SI{1,65}{m.s^{-1}}$ à vide (c’est-à-dire sans conteneur) et $V_{\text{lmp}} = \SI{0,75}{m.s^{-1}}$ avec un conteneur de masse $M_c = \SI{40}{tonnes}$  et un spreader de masse $M_s = \SI{10}{tonnes}$, accélération maximale $\gamma_{\text{lm}} = \SI{0,5}{m.s^{-2}}$.
+\end{itemize}
+
+\begin{question}
+\label{q01} Estimer à 10\% près le nombre de jours nécessaires au déchargement par les 13 grues d’un cargo post-panamax de 10 000 conteneurs. Pour cette estimation, le modèle retenu est celui de la figure \ref{fig_03}, où $D$ vaut \SI{40}{m} et $h_c$ \SI{26}{m}. Une hauteur moyenne des onteneurs sur le navire $h_c/2 = \SI{13}{m}$ et une distance moyenne au quai $D/2 = \SI{20}{m}$ pourront être adoptées. Les transitoires d’accélération et de décélération sont négligés.
+\end{question}
+
+\begin{figure}
+\centering
+\includegraphics[width=\linewidth]{fig_03}
+\caption{Grue de déchargement des conteneurs \label{fig_03}}
+\end{figure}
+
+\section{Validation des nouvelles motorisations de la grue \label{sec-2-validation}}
+\begin{obj}
+Vérifier l’adéquation entre les motorisations proposées par un fournisseur et les performances attendues
+de la grue.
+\end{obj}
+
+À partir des performances souhaitées (cahier des charges partie \ref{sec-1b-performances}), un fournisseur de matériel électrotechnique
+a proposé dans des couts raisonnables une nouvelle motorisation pour chacun des 3 mouvements : translation, direction et levage. Le tableau \ref{tab_02} précise les caractéristiques principales de la solution technique.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{p{.28\linewidth}p{.6\linewidth}}
+\hline
+\textbf{Axe} & \textbf{Caractéristiques} \\
+\hline
+Moteur de translation &
+Vitesse maximale : \SI{1500}{tr\per\minute} \\
+&
+16 moteurs asynchrones de \SI{22}{kW} chacun \\
+\hline
+Moteur de direction &
+Vitesse maximale : \SI{1800}{tr\per\minute} \\
+&
+1 moteur à courant continu de \SI{56}{kW} \\
+\hline
+Moteur de levage &
+Vitesse maximale : \SI{2000}{tr\per\minute} \\
+&
+2 moteurs à courant continu de \SI{210}{kW} chacun \\
+\hline
+\end{tabular}
+\caption{Caractéristiques des motorisations proposées par le fournisseur \label{tab_02}}
+\end{table}
+
+
+\subsection{Description des chaines de transmission de puissance de la grue}
+
+\subsubsection{Mouvement de translation}
+Le mouvement de translation est guidé par 32 galets posés sur deux rails. Les 4 pieds disposent chacun de
+8 galets de diamètre $d_g = \SI{0,8}{m}$, entrainés par 4 moteurs asynchrones, par l’intermédiaire d’un réducteur de
+rapport $r_t = 1/80$. L’architecture cinématique de chaque pied est donnée figure \ref{fig_04} et chacun des moteurs entraine 2 galets.
+
+\subsubsection{Mouvement de direction}
+Le chariot de direction, de masse $M_{\text{ch}} = \SI{27}{tonnes}$, est mis en mouvement par des câbles s’enroulant sur un
+tambour de diamètre $d_{\text{ch}}  = \SI{0,54}{m}$. Un moteur à courant continu entraine le tambour par l’intermédiaire d’un
+réducteur de rapport $r_{\text{ch}}  =1/20$.
+
+\subsubsection{Mouvement de levage et positionnement du spreader}
+Le mouvement de levage est assuré par 6 câbles s’enroulant sur un tambour de diamètre $d_l = \SI{1,22}{m}$. Deux moteurs
+à courant continu accouplés entrainent le tambour par l’intermédiaire d’un réducteur de rapport $r_l = 1/34$.
+Un système de moufles élaboré (voir figure \ref{fig_05}) permet d’orienter le spreader dans 3 directions afin de le poser
+à plat sur le conteneur (condition nécessaire à un verrouillage correct). Un moufle est un dispositif mécanique
+permettant le levage d’une charge par plusieurs brins de câbles et poulies. En phase de prise du conteneur, trois
+vérins hydrauliques ajustent les points d’ancrage des câbles afin de déplacer en rotation le spreader avant son
+verrouillage sur le conteneur. En phase de déplacement, les vérins d’ancrage peuvent être libérés de façon à ne
+plus bloquer les mouvements de rotation du conteneur et répartir au mieux les efforts dans les câbles.
+Les vérins hydrauliques présentent deux modes de fonctionnement :
+\begin{itemize}
+\item vérin libéré (les chambres sont dépressurisées et le mouvement de translation est libre) ;
+\item vérin bloqué ou piloté (le déplacement est commandé par le conducteur).
+\end{itemize}
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig_04}
+\caption{Pied de grue \label{fig_04}}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=.8\linewidth]{fig_05}
+\caption{Câblage assurant le mouvement de levage et l’orientation d’un conteneur de 20 pieds \label{fig_05}}
+\end{figure}
+
+\subsection{Validation des performances des nouvelles motorisations}
+Les hypothèses simplificatrices suivantes sont admises pour cette partie :
+\begin{itemize}
+\item les rendements sont unitaires ;
+\item les accélérations et décélérations sont constantes ;
+\item les inerties des pièces en rotation (rotors, tambours, galets, réducteurs, etc) sont négligées.
+\end{itemize}
+
+\begin{question}
+\label{q02}
+Vérifier pour chaque moteur (levage, direction et translation) si les performances du cahier des charges défini par les services techniques de la société portuaire (partie \ref{sec-1b-performances}) sont satisfaites et compléter le tableau \ref{tab_02} du document réponse. La masse de la charge suspendue (conteneur et spreader) ne sera pas prise en compte
+pour le mouvement de direction. Noter que le moufle conduit à une vitesse du conteneur égale à la moitié de la vitesse du câble.
+\end{question}
+
+
+\section{Tenue mécanique du portique et commande du spreader \label{sec-3-tenuemec}}
+\subsection{Stabilité du portique sur ses appuis}
+
+\begin{obj}
+Évaluer le risque de basculement lorsque le portique est soumis au vent et lors du levage d’un conteneur.
+\end{obj}
+
+La forme très élancée du portique présente des risques de basculement lors de la manipulation des conteneurs
+les plus lourds et par grand vent. Il s’agit de lever ces risques.
+Le centre de gravité du portique seul est noté $G_P$ ,
+le centre de gravité du chariot $G_{\text{ch}}$ et le centre
+de gravité de l’ensemble \{spreader et conteneur\}
+$G_3$. Soient $l_x = \SI{17}{m}$, $l_y = \SI{15}{m}$, $H = \SI{32}{m}$ et
+$h = \SI{25}{m}$ certaines longueurs précisées figure \ref{fig_06} et
+figure \ref{fig_03}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.8\linewidth]{fig_06}
+\caption{Vue longitudinale du portique \label{fig_06}}
+\end{figure}
+
+\begin{question}
+\label{q03}Lorsque le chariot est en bout de bec avant (voir figure \ref{fig_03}), la distance $D$ vaut \SI{40}{m}) et que la charge maximale est levée à l’accélération maximale $\gamma_{lm}$, déterminer littéralement, dans le cadre d’un problème plan (dans le plan ($\vect{y}$, $\vect{z}$) de la figure \ref{fig_03}), les efforts dans les contacts rails/portique,
+modélisés par des liaisons sphère-plan en A et B. Donner la condition de non basculement de la grue. 
+Cette condition est-elle vérifiée ?    
+\end{question}
+
+
+
+La grue doit pouvoir se déplacer normalement en translation dans une plage de vents de 0 à 120 kilomètres par heure. Elle ne doit jamais basculer
+(vitesse maximale du vent mesurée au cours des 100 dernières années : $\SI{300}{km.h^{-1}}$). La prise au vent latérale est très forte et sera modélisée
+par une force : $\vect{F}_{\text{vent}}=\SI{1}{2}\lambda V^2 \vect{x}$ appliquée en $K$ (figure \ref{fig_06}), avec $\lambda = \SI{800}{N.s^2.m^{-2}}$.
+
+La liaison galets-rail supporte les 1080 tonnes du
+portique. En raison des pressions admissibles aux
+contacts, plusieurs galets sont nécessaires pour
+chaque pied. Les questions suivantes visent à élaborer
+un modèle statique d’un pied pour conclure
+sur le critère de non basculement de la grue.
+
+\begin{question}
+\label{q04}Déterminer le degré d’hyperstatisme du modèle plan d’un seul pied, de la liaison portique/sol donné sur la figure \ref{fig_04}. En déduire la répartition de la charge entre les 8 galets.
+\end{question}
+
+
+\begin{question}
+\label{q05}À partir de l’étude des mobilités du pied décrit figure \ref{fig_04}, proposer une liaison équivalente à la liaison
+assurée par un pied entre le portique et le rail, dans le plan $(\vect{x},\vect{z})$ de la figure \ref{fig_04}, en précisant ses caractéristiques géométriques.
+\end{question}
+
+\begin{question}
+\label{q06}
+Déterminer littéralement, dans le cadre d’une modélisation dans le plan $(\vect{x},\vect{z})$ de la figure \ref{fig_06}, les
+efforts normaux du sol sur la grue transmis par les pieds « gauche » et « droit », lorsque la grue est soumise au
+vent. (Hypothèses : le mouvement suivant $\vect{z}$ du conteneur ne sera pas considéré ; le chariot et le portique sont
+immobiles ; la masse des poutres supérieure, inférieure et des supports de galets est négligeable devant $M_p$.)
+\end{question}
+
+
+\begin{question}
+\label{q07}En déduire la valeur (en \si{km.h^{-1}}) de la vitesse de vent $V_1$ pour laquelle la grue bascule. En déduire
+la valeur (en \si{km.h^{-1}}) de la vitesse de vent $V_2$ pour laquelle la grue glisse, en considérant au contact roue/rail
+un modèle de frottement sec de coefficient $f = 0,2$. Vérifier si les deux derniers critères de la fonction FS3 du
+cahier des charges sont validés, et proposer le cas échéant des solutions techniques.
+\end{question}
+
+
+\subsection{Rôle du spreader et fonctionnement des vérins hydrauliques}
+\begin{obj}
+Vérifier les possibilités d’orientation du spreader dans les 3 directions et valider les 2 modes de
+fonctionnement d’un des vérins (libéré ou piloté).
+\end{obj}
+
+Le conteneur est soulevé par un dispositif élaboré de moufle à douze brins de câbles. Les deux fonctions assurées
+sont :
+\begin{itemize}
+\item orienter le « spreader » pour le poser à plat sur le conteneur lors de la prise ;
+\item assurer l’équi-répartition de l’effort dans les brins lors des déplacements de la charge.
+\end{itemize}
+Elles sont assurées par les vérins hydrauliques 1, 2 et 3 de la figure 5. Les vérins possèdent 2 modes de fonctionnement
+: libéré (chambres dépressurisées) ou piloté (déplacement du spreader commandé par le conducteur).
+
+\begin{question}
+\label{q08}Indiquer dans le tableau B*** du document réponse quel mouvement (0, $+$ ou $-$) imposer à chaque vérin
+pour assurer les rotations de sens positif du spreader autour des directions $\vect{x}$, $\vect{y}$ et $\vect{z}$.
+\end{question}
+
+Le schéma figure \ref{fig_07} décrit le circuit hydraulique de commande d’un des trois vérins
+(une documentation est proposée tableau \ref{tab_03}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig_07}
+\caption{Schéma hydraulique de commande d’un vérin \label{fig_07}}
+\end{figure}
+
+\begin{question}
+\label{q09}Indiquer à quels modes de fonctionnement correspondent les deux cas où la variable de commande $V$
+des distributeurs est validée ou pas. Quel est le rôle des composants du cadre $a$ ? Quel est le rôle des composants
+du cadre $b$ ?
+\end{question}
+
+
+Les parties précédentes ont eu pour finalité de vérifier la capacité d’une grue à satisfaire la fonction de service
+FS3 du cahier des charges partiel de la figure \ref{fig_02}. L’objet de la partie qui suit concerne la fonction de service FS4,
+en s’intéressant plus particulièrement à l’élaboration d’une commande automatisée de déchargement.
+
+\section{Élaboration d’une commande automatisée de déchargement \label{sec-4-automatisation}}
+
+Le port de Marseille souhaite offrir à ses clients les installations parmi les plus modernes au monde. Aussi,
+une étude prospective envisage l’automatisation des grues pour un chargement et un déchargement toujours
+plus efficaces et rapides. Le service technique de la Société portuaire souhaite implanter un nouveau système
+de commande, sans modifier la partie opérative couteuse (alimentation des moteurs, motorisation et chaine de
+transmission de puissance).
+Un extrait du cahier des charges du système de commande automatisé est décrit ci-dessous :
+\begin{itemize}
+\item \textbf{stabilité} : système stable, dépassements de moins de 10\% (en réponse à un échelon), marge de gain supérieure
+à \SI{10}{dB} et marge de phase supérieure à 50\degres ;
+\item \textbf{rapidité} : temps de réponse à 5\% inférieur à \SI{10}{s} (en réponse à un échelon) ;
+\item \textbf{précision du positionnement de la charge sur le camion} :  \SI{10}{cm} ;
+\item \textbf{sensibilité aux perturbations} : aucune en régime permanent pour une perturbation due à un vent
+constant.
+\end{itemize}
+
+\subsection{Asservissement de position du chariot}
+
+\begin{obj}
+Modéliser le procédé et choisir la loi de commande en position du chariot pour assurer les performances
+nécessaires au positionnement du conteneur.
+\end{obj}
+
+Le comportement global de la grue est directement dépendant de la qualité de la commande du chariot. L’asservissement
+en position $y_{\text{ch}}(t)$ doit être stable, précis, sans dépassement et rapide devant la période de balancement
+du conteneur (temps de réponse à 5\% de moins de \SI{5}{s}).
+
+Le déplacement du chariot est réalisé par un câble s’enroulant sur un tambour (voir figure  \ref{fig_08}), entrainé par un
+moteur associé à un réducteur. Le rapport de réduction du réducteur est $r_{\text{ch}}= 1/20$, le diamètre du tambour
+$d_{\text{ch}}= \SI{0,54}{m}$ et le moment d’inertie du tambour $J_t = \SI{20}{kg.m^2}$ (l’inertie du réducteur est négligée).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig_08}
+\caption{Architecture de la chaine de transmission de puissance de la motorisation du chariot \label{fig_08}}
+\end{figure}
+
+Le moteur de direction est une machine à courant continu et aimants permanents modélisée par les équations
+de comportement :
+$$
+u(t)=R_{\text{ch}}i(t)+L_{\text{ch}}\dfrac{\dd i(t)}{\dd t}+e(t) 
+\quad
+J_{\text{eq}}\dfrac{\dd \omega_m(t)}{\dd t} = C_m(t)
+\quad 
+e(t)=K_m \omega_m(t)
+\quad 
+C_m(t)=K_m i(t)
+$$
+
+où $u(t)$ et $i(t)$ sont respectivement la tension aux bornes de l’induit et le courant d’induit, $e(t)$ la force contre-électromotrice,
+$Cm(t)$ et $\omega_m(t)$ le couple et la vitesse de rotation du moteur, $R_{\text{ch}} = \SI{0,17}{\Omega}$ et $L_{\text{ch}} = \SI{3,7}{mH}$ la
+résistance et l’inductance de l’induit, $J_{\text{eq}}$ le moment d’inertie équivalent de la chaine de transmission ramené à
+l’arbre du moteur et $K_m = \SI{2}{N. m.A^{-1}}$ la constante de couple (égale à la constante de force électromotrice).
+Le modèle du moteur est intégré dans le schéma-bloc figure A du document réponse, correspondant à la chaine
+d’asservissement en position du chariot. Le rotor seul a pour moment d’inertie $J_m = \SI{0,24}{kg.m^2}$.
+
+
+\begin{question}
+\label{q10}Compléter le schéma-bloc de la figure A du document réponse et exprimer littéralement la fonction de transfert $H_m(p) = Y_{\text{ch}}(p)U(p)$ sous forme canonique.
+\end{question}
+
+Le chariot a pour masse $M_{\text{ch}} = \SI{27}{tonnes}$. Pour la synthèse du correcteur, un modèle simplifié du comportement
+est adopté en négligeant les effets du câble, de la poulie et de la charge sur le moment d’inertie équivalent rapporté
+à l’arbre moteur (les câbles s’enroulent sans glisser sur le tambour et leur élasticité est négligée).
+
+\begin{question}
+\label{q11}Déterminer l’expression littérale du moment d’inertie équivalent $J_{\text{eq}}$ des éléments mobiles (à l’exception
+des câbles, de la poulie, du spreader et du conteneur) rapporté à l’arbre moteur de l’ensemble en mouvement.
+Un correcteur proportionnel $C_2(p) = K_P$ est adopté, où $K_P = 3$. Le capteur est modélisé par un gain unitaire.
+Dans ces conditions, la fonction de transfert 
+$H_{\text{dir}}(p) = \dfrac{Y_{\text{ch}}(p)}{Y C_{\text{ch}}(p)}$, d’ordre 3, possède les pôles suivants : 
+$p_1 = -\SI{41}{rad.s^{-1}}$, 
+$p_2 = -\SI{3,4}{rad.s^{-1}}$ et 
+$p_3 = -\SI{1,5}{rad.s^{-1}}$ et ne comporte pas de zéros.
+\end{question}
+
+\begin{question}
+\label{q12}L’asservissement du chariot est-il stable ? Est-il précis pour une consigne en échelon ? Présentera-t-il des
+dépassements pour une entrée en échelon ? Déterminer une expression simplifiée de $H_{\text{dir}}(p)$ afin d’en déduire
+une valeur approximative du temps de réponse à 5\% de l’asservissement en position du chariot. Conclure quant
+à l’objectif de cette partie.
+\end{question}
+
+\subsection{Modélisation dynamique du comportement de la charge}
+\begin{obj}
+Déterminer les équations du mouvement du conteneur de façon à en obtenir un modèle simple pour
+la synthèse de la commande.
+\end{obj}
+
+
+En vue d’élaborer une commande automatisée du déchargement des conteneurs, une bonne compréhension de
+la dynamique du système est nécessaire. Cette partie vise à établir les équations du mouvement du conteneur.
+Seul le vérin 3 est libéré. La charge peut alors balancer selon le modèle figure 9. Dans cette étude, le mouvement
+de levage est supposé arrêté et la vitesse de vent nulle. Les douze câbles supportant le conteneur sont assimilés
+à un seul câble indéformable, en liaison pivot à ses extrémités. Les liaisons entre les solides 0, 1, 2 et 3 sont
+supposées parfaites.
+
+Le portique support du chariot est noté 0, le chariot 1, le câble 2 et l’ensemble \{spreader + conteneur\} 3.
+
+\paragraph*{Paramétrage}
+\begin{itemize}
+\item Le repère $\mathcal{R}_0=\repere{O_0}{x_0}{y_0}{z_0}$ est lié au portique fixe ; il est supposé
+galiléen avec $\vect{z_0}$ l’axe vertical ascendant.
+\item La position du chariot telle que $\vect{OE} = y_{ch}(t) \vect{y_0}$ est notée $y_{ch}(t)$ ;
+l’angle $\angl{z_0}{z_2}$ d’inclinaison du câble $\theta(t)$ et l’angle $\angl{z_2}{z_3}$ d’inclinaison
+du conteneur par rapport au câble  $\beta(t)$.
+\end{itemize}
+
+
+\paragraph*{Données}
+\begin{itemize}
+\item $\mathcal{R}_1=\repere{E}{x_0}{y_0}{z_0}$  repère lié au chariot de levage 1.
+\item $\mathcal{R}_2=\repere{E}{x_0}{y_2}{z_2}$  repère lié au câble 2; $\ell_2 = \SI{50}{m}$ la longueur $EF$
+du câble ; la masse est négligée.
+\item $\mathcal{R}_3=\repere{F}{x_0}{y_3}{z_3}$  repère lié à l’ensemble \{spreader + conteneur\};
+$m_3 = \SI{50}{tonnes}$ la masse du solide 3 ; $G_3$ le centre de gravité du
+solide 3, tel que $\vect{G_3F}=h_3\vect{z_3}$ où $h_3 = \SI{2,5}{m}$; la matrice d’inertie du solide 3 s’écrit
+$\inertie{3}{G_3}=\matinertie{A_3}{B_3}{C_3}{0}{0}{0}{\left(\vect{x_0},\vect{y_3},\vect{z_3} \right)}$ où $\left| \begin{array}{l} A_3 = \SI{52e3}{kg.m^2} \\ B_3 = \SI{600e3}{kg.m^2} \\ C_3 = \SI{600e3}{kg.m^2} \end{array}\right.$. 
+\item la motorisation $M_D$ du mouvement de direction exerce, par l’intermédiaire de câbles, des actions mécaniques sur (1) qui se réduisent
+à un glisseur de la forme $\vectf{M_D}{1} =F \vect{y_0}$ ;
+\item l’action mécanique du câble sur le spreader est notée $\vectf{2}{3} =F_{23} \vect{z_2}$.
+\end{itemize}
+
+
+
+\begin{figure*}
+\centering
+%\includegraphics[width=\linewidth]{fig_09}
+\caption{Paramétrage du mouvement de direction de la grue et du conteneur dans le plan $(y_0, z_0)$ \label{fig_09}}
+\end{figure*}
+
+%\clearpage
+%\begin{center}
+%\textbf{Transcription du contenu de l'image associée à la figure \ref{fig_09}}
+%\end{center}
+\begin{table*}
+\small
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{p{.22\linewidth}p{.39\linewidth}p{.30\linewidth}}
+\hline
+& \textbf{Caractéristique} & \textbf{Niveau} \\
+\hline
+Chaîne d’asservissement
+& Écart de pointage (en régime permanent)
+& $|\Delta\theta|=|\theta_{\text{ref}}-\theta|\leq\SI{0,04}{\degree}$ \\
+\cline{2-3}
+& Pulsation de coupure $\omega_c$ à \SI{0}{dB}
+& \SI{0,13}{rad.s^{-1}} \\
+\cline{2-3}
+& Marges de phase et de gain
+& $M_{\varphi}\geq\SI{30}{\degree}$ \\
+\cline{3-3}
+& & $M_G\geq\SI{6}{dB}$ \\
+\cline{2-3}
+& Vitesse angulaire du satellite
+& $|\dot{\theta}|\geq\SI{0,15}{\degree.s^{-1}}$ \\
+\hline
+Actionneur à roue de réaction
+& Couple maximal
+& $|C|_{\max}\leq\SI{0,005}{N.m}$ \\
+\cline{2-3}
+& Vitesse maximale
+& $|\Omega|_{\max}\leq\SI{2800}{tr.min^{-1}}$ \\
+\hline
+Magnétocoupleurs
+& Couple maximal
+& $|C|_{\max}\leq\SI{0,0005}{N.m}$ \\
+\hline
+Dépointage initial
+& Valeur maximale
+& $|\Theta_0|\leq\SI{20}{\degree}$ \\
+\hline
+\end{tabular}
+\normalsize
+\end{table*}
+
+
+\begin{question}
+\label{q13}
+Après avoir réalisé le graphe de structure, déterminer le nombre de degrés de liberté et le nombre d’actionneurs du modèle proposé figure précédente. En
+déduire le nombre de degrés de liberté non motorisés. Expliquer pourquoi il est difficile de poser le conteneur
+sur un camion avec précision ?
+\end{question}
+\ifprof
+\begin{corrige} ~\\
+
+\begin{center}
+\includegraphics[width=.5\linewidth]{cor_01}
+\hfill
+\includegraphics[width=.3\linewidth]{cor_02}
+\end{center}
+
+Le système a trois mobilités : 
+\begin{itemize}
+\item la translation de la liaison glissière de longueur $y_{ch}(t)$ (degré de liberté motorisé);
+\item la rotation du câble d'angle $\theta(t)$ (degré de liberté non motorisé);
+\item la rotation du conteneur d'angle $\beta(t)$ (degré de liberté non motorisé). 
+\end{itemize}
+
+Les deux liaisons pivot n'étant pas freinées ou motorisées, lorsque le chariot se positionne au-dessus du camion le conteneur va se balancer, ce qui rend difficile la dépose du conteneur. 
+\end{corrige}
+\else
+\fi
+
+
+\begin{question}
+\textit{Déterminer littéralement, dans la base $\mathcal{B}_2$ et au point $G_3$, la vitesse $\vectv{G_3}{3}{0}$ puis le torseur dynamique $\torseurdyn{3}{0}$ de l’ensemble \{conteneur + spreader\} (3) dans son mouvement par rapport au repère galiléen $\mathcal{R}_0$.}
+%\textit{Déterminer littéralement, au point $G_3$, la vitesse $\vectv{G_3}{3}{0}$ puis le torseur dynamique $\torseurdyn{3}{0}$ de l’ensemble \{conteneur + spreader\} (3) dans son mouvement par rapport au repère galiléen $\mathcal{R}_0$.}
+\end{question}
+\ifprof
+\begin{corrige}
+$\vectv{G_3}{3}{0}=   \left[\dfrac{\dd \vect{OG_3}}{\dd t}\right]_{\rep{0}}=   \left[\dfrac{\dd }{\dd t}\left(
+\vect{OE}+\vect{EF}+\vect{FG_3} \right)\right]_{\rep{0}}$ 
+$=   \left[\dfrac{\dd }{\dd t}\left(
+y_{ch}(t) \vect{y_0}-\ell_2\vect{z_2}-h_3\vect{z_3} \right)\right]_{\rep{0}}$. 
+
+On a : 
+\begin{itemize}
+\item $ \left[\dfrac{\dd \vect{z_2}}{\dd t}\right]_{\rep{0}}=\left[\dfrac{\dd \vect{z_2}}{\dd t}\right]_{\rep{2}}+\vecto{2}{0} \wedge \vect{z_2}=\dot{\theta} \vect{x_2}\wedge \vect{z_2}=-\dot{\theta} \vect{y_2}$;
+\item $ \left[\dfrac{\dd \vect{z_3}}{\dd t}\right]_{\rep{0}}=\left[\dfrac{\dd \vect{z_3}}{\dd t}\right]_{\rep{3}}+\vecto{3}{0} \wedge \vect{z_3}=\left(\dot{\theta}+\dot{\beta}\right) \vect{x_2}\wedge \vect{z_3}=-\left(\dot{\theta}+\dot{\beta}\right) \vect{y_3}$;
+\item $ \left[\dfrac{\dd \vect{y_2}}{\dd t}\right]_{\rep{0}}=\dot{\theta} \vect{z_2}$;
+\item $ \left[\dfrac{\dd \vect{y_3}}{\dd t}\right]_{\rep{0}}=\left(\dot{\theta}+\dot{\beta}\right) \vect{z_3}$.
+\end{itemize}
+
+$\vectv{G_3}{3}{0}=   
+\dot{y}_{ch}(t) \vect{y_0}+\ell_2\dot{\theta} \vect{y_2}+h_3\left(\dot{\theta}+\dot{\beta}\right) \vect{y_3}$.
+
+$\vectg{G_3}{3}{0}=   
+\ddot{y}_{ch}(t) \vect{y_0}+\ell_2\ddot{\theta} \vect{y_2}+h_3\left(\ddot{\theta}+\ddot{\beta}\right) \vect{y_3}
++   
+\ell_2\dot{\theta}^2 \vect{z_2}  +h_3\left(\dot{\theta}+\dot{\beta}\right)^2\vect{z_3} $.
+
+Par ailleurs, $G_3$ étant le centre d'inertie, de 3, on a $\vectmd{G_3}{3}{0}=\left[\dfrac{\dd \vectmc{G_3}{3}{0}}{\dd t}\right]_{\rep{0}}=\left[\dfrac{\dd A_3 \left(\dot{\theta}+\dot{\beta} \right)\vect{x_0}}{\dd t}\right]_{\rep{0}}=A_3 \left(\ddot{\theta}+\ddot{\beta} \right)\vect{x_0}$.
+
+On a donc, $\torseurdyn{3}{0}=\torseurl{M_3\left(\ddot{y}_{ch}(t) \vect{y_0}+\ell_2\ddot{\theta} \vect{y_2}+h_3\left(\ddot{\theta}+\ddot{\beta}\right) \vect{y_3}
++   
+\ell_2\dot{\theta}^2 \vect{z_2}  +h_3\left(\dot{\theta}+\dot{\beta}\right)^2\vect{z_3}\right)}{A_3 \left(\ddot{\theta}+\ddot{\beta} \right)\vect{x_0}}{G_3}$
+\end{corrige}
+\else
+\fi
+
+
+\begin{question}
+En précisant l’isolement et le bilan des actions mécaniques extérieures, déterminer l’équation différentielle
+de résultante reliant les paramètres $\theta(t)$, $\beta(t)$%$\beta(t)$
+ et $y_{ch}(t)$, sans inconnue de liaison.
+\end{question}
+\ifprof
+\begin{corrige}
+
+D'une part, on peut se dire qu'on va utiliser le résultat de la question précédente. D'autre part, le sujet demande une équation de résultante sans aucune action mécanique. Si on isole le solide 3, il va donc falloir projeter sur une direction ne faisant pas intervenir d'action mécanique. Les données précisent que l'action du câble est suivant $\vect{z_2}$, on peut donc suggérer de réaliser le thorème de la résultante dynamique appliqué au solide 3 en projection sur $\vect{y_2}$. 
+
+Le bilan des actions mécaniques est donc le suivant : 
+\begin{itemize}
+\item action de la pesanteur sur 3;
+\item action de 2 sur 3.
+\end{itemize}
+
+On a donc :
+$-M_3 g \vect{z_0}\cdot \vect{y_2} = 
+\left( M_3\left(\ddot{y}_{ch}(t) \vect{y_0}+\ell_2\ddot{\theta} \vect{y_2}+h_3\left(\ddot{\theta}+\ddot{\beta}\right) \vect{y_3}
++   
+\ell_2\dot{\theta}^2 \vect{z_2}  +h_3\left(\dot{\theta}+\dot{\beta}\right)^2\vect{z_3}\right)\right) \cdot \vect{y_2}$
+
+$ \Leftrightarrow -M_3 g \sin \theta  = 
+ M_3\left(\ddot{y}_{ch}(t) \cos \theta +\ell_2\ddot{\theta} +h_3\left(\ddot{\theta}+\ddot{\beta}\right)\cos \beta 
+-h_3\left(\dot{\theta}+\dot{\beta}\right)^2\sin\beta \right)$
+
+
+\vspace{.6cm}
+Résolution faisant intervenir $F$ -- Non demandé.
+
+L'équation de résultante étant demandée, on peut aussi isoler une pièce (ou un ensemble de pièces) en translation rectiligne. On isole donc \textbf{(1+2+3)} et on réalise un théorème de la résultante dynamique en projection sur $\vect{y_0}$. 
+
+Bilan des actions mécaniques : 
+\begin{itemize}
+\item action de la pesanteur sur 3 (la résultante n'a pas de composante sur $\vect{y_0}$);
+\item action de la pesanteur sur 1 (négligée) (la résultante n'a pas de composante sur $\vect{y_0}$);
+\item action de 0 sur 3 (glissière) (la résultante n'a pas de composante sur $\vect{y_0}$);
+\item action du moteur sur 1.
+\end{itemize}
+
+On applique le TRD sur $\vect{y_0}$ :
+$F = \vectrd{1+2+3}{0}\cdot \vect{y_0}= \underbrace{\vectrd{1}{0} \cdot  \vect{y_0}}_{=0 \text{(masse négligée)}}+ \underbrace{\vectrd{2}{0}\cdot  \vect{y_0}}_{=0 \text{(masse négligée)}} + \vectrd{3}{0}\cdot \vect{y_0}$
+
+ $ \Rightarrow F = \left( M_3\left(\ddot{y}_{ch}(t) \vect{y_0}+\ell_2\ddot{\theta} \vect{y_2}+h_3\left(\ddot{\theta}+\ddot{\beta}\right) \vect{y_3}
++   
+\ell_2\dot{\theta}^2 \vect{z_2}  +h_3\left(\dot{\theta}+\dot{\beta}\right)^2\vect{z_3}\right)\right) \cdot \vect{y_0}$
+
+ $ \Leftrightarrow F =  M_3\left(\ddot{y}_{ch}(t) +\ell_2\ddot{\theta} \cos \theta +h_3\left(\ddot{\theta}+\ddot{\beta}\right) \cos \left( \beta+\theta\right)
+-
+\ell_2\dot{\theta}^2 \sin \theta   -h_3\left(\dot{\theta}+\dot{\beta}\right)^2  \sin \left( \beta+\theta\right)\right) $
+\end{corrige}
+\else
+\fi
+
+
+%\subparagraph{}
+%\textit{En précisant l’isolement et le bilan des actions mécaniques extérieures, déterminer les équations différentielles
+%reliant les paramètres $\theta(t)$, $\beta(t)$  et $y_{ch}(t)$ et sans inconnue de liaison. La méthode sera clairement séparée des calculs.}
+%\ifprof
+%\begin{corrige}
+%Le TRD appliqué à 3 en projection suivant $\vect{z_2}$ se traduit par : 
+%
+%$F-M_3 g \vect{z_0}\cdot \vect{z_2} = 
+%\left( M_3\left(\ddot{y}_{ch}(t) \vect{y_0}+\ell_2\ddot{\theta} \vect{y_2}+h_3\left(\ddot{\theta}+\ddot{\beta}\right) \vect{y_3}
+%+   
+%\ell_2\dot{\theta}^2 \vect{z_2}  +h_3\left(\dot{\theta}+\dot{\beta}\right)^2\vect{z_3}\right)\right) \cdot \vect{z_2}$
+%
+%$\Leftrightarrow F-M_3 g \cos \theta  = 
+% M_3\left(- \ddot{y}_{ch}(t) \sin \theta +h_3\left(\ddot{\theta}+\ddot{\beta}\right) \sin\beta
+%+   
+%\ell_2\dot{\theta}^2   +h_3\left(\dot{\theta}+\dot{\beta}\right)^2\cos \beta \right) $.
+%
+%
+%
+%Le TMD appliqué à 3 au point $F$ en projection suivant $\vect{x_0}$ se traduit par : 
+%
+%$\vect{FG_3}\wedge \left(-M_3g \vect{z_0} \right) \cdot \vect{x_0} =\left(\vectmd{G_3}{3}{0}+\vect{FG_3}\wedge \vectrd{3}{0}\right)\cdot \vect{x_0}$
+%
+%$\Leftrightarrow -h_3 \vect{z_3} \wedge \left(-M_3g \vect{z_0} \right) \cdot \vect{x_0} =A_3 \left(\ddot{\theta}+\ddot{\beta} \right)$
+%
+%$\Leftrightarrow - M_3gh_3 \sin\left( \beta + \theta\right) =A_3 \left(\ddot{\theta}+\ddot{\beta} \right)$.
+%\end{corrige}
+%\else
+%\fi
+%
+
+Les deux autres équations diférentielles (équation de la résultante en projection sur $\vect{z_2}$ et équation de moments) sont données :
+$$
+\left\{
+\begin{array}{l}
+m_3\left(
+l_2\dot{\theta}^2 - \ddot{y}_{\text{ch}} \sin \theta  
++ h_3\left(\ddot{\theta}+\ddot{\beta}\right)\sin \beta
++ h_3\left(\dot{\theta}+\dot{\beta}\right)^2\cos \beta
+\right)=-m_3 g \cos \theta + F_{23} \\
+A_3\left(\ddot{\theta}+\ddot{\beta}\right)=F_{23}h_3\sin\beta
+\end{array}
+\right.
+$$
+\subparagraph{\label{q16}}
+\textit{En supposant que $\theta$, $\beta$, $\dot{\theta}$ et $\dot{\beta}$ sont petits, linéariser les équations précédentes.  }
+\ifprof
+\begin{corrige}
+\begin{itemize}
+\item On a 
+$ -M_3 g \sin \theta  = 
+ M_3\left(\ddot{y}_{ch}(t) \cos \theta +\ell_2\ddot{\theta} +h_3\left(\ddot{\theta}+\ddot{\beta}\right)\cos \beta 
+-h_3\left(\dot{\theta}+\dot{\beta}\right)^2\sin\beta \right)$. En linéarisant, on obtient 
+$ -M_3 g \theta  = 
+ M_3\left(\ddot{y}_{ch}(t) +\ell_2\ddot{\theta} +h_3\left(\ddot{\theta}+\ddot{\beta}\right) 
+-h_3\left(\dot{\theta}+\dot{\beta}\right)^2\beta \right)$. En considérant que $\dot{\theta}$ et $\dot{\beta}$ sont petits, on a : 
+$ -M_3 g \theta  = 
+ M_3\left(\ddot{y}_{ch}(t) +\ell_2\ddot{\theta} +h_3\left(\ddot{\theta}+\ddot{\beta}\right)  \right)$.
+\item  On a : $F-M_3 g \cos \theta  = 
+ M_3\left(- \ddot{y}_{ch}(t) \sin \theta +h_3\left(\ddot{\theta}+\ddot{\beta}\right) \sin\beta
++   
+\ell_2\dot{\theta}^2   +h_3\left(\dot{\theta}+\dot{\beta}\right)^2\cos \beta \right) $. En linéarisant, on obtient :
+$F-M_3 g  = 
+ M_3\left(- \ddot{y}_{ch}(t) \theta +h_3\left(\ddot{\theta}+\ddot{\beta}\right) \beta
++   
+\ell_2\dot{\theta}^2   +h_3\left(\dot{\theta}+\dot{\beta}\right)^2 \right) $
+En considérant que $\dot{\theta}$ et $\dot{\beta}$ sont petits, on a : 
+$F-M_3 g  = 
+ M_3\left(- \ddot{y}_{ch}(t) \theta +h_3\left(\ddot{\theta}+\ddot{\beta}\right) \beta
+ \right) $.
+ \item On a : $ M_3gh_3 \sin\left( \beta + \theta\right) =A_3 \left(\ddot{\theta}+\ddot{\beta} \right)$ En linéarisant, on obtient  $M_3gh_3 \left( \beta + \theta\right) =A_3 \left(\ddot{\theta}+\ddot{\beta} \right)$.
+ \end{itemize}
+
+\end{corrige}
+\else
+\fi
+
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig_10}
+\caption{Résultats de simulation \label{fig_10}}
+\end{figure}
+
+
+Les courbes temporelles figure \ref{fig_10} ont été obtenues par simulation, à partir des équations précédentes, pour un
+échelon en$y_{\text{ch}}(t)$ de \SI{10}{m}. Une étude fréquentielle complémentaire permet de montrer que le paramètre $\beta$ est
+négligeable dans le comportement du conteneur. Nous pouvons donc adopter le modèle défini figure \ref{fig_11}.
+
+
+\subsection{Élaboration d’une commande en boucle fermée avec correcteur}
+
+\begin{obj}
+Piloter le mouvement du conteneur à travers une boucle fermée et ajuster le correcteur pour
+satisfaire les performances du cahier des charges.
+\end{obj}
+
+Un modèle simplifié figure 11 est adopté. L’équation différentielle liant $\theta(t)$ et $y_{\text{ch}}(t)$ est admise :
+$$
+\ddot{\theta}(t)+\dfrac{g}{L}\theta(t) = -\dfrac{\ddot{y}_{\text{ch}}(t)}{L} 
+$$
+où $L=\SI{52,5}{m}$ désigne la longueur $EG_3$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig_11}
+\caption{Modèle simplifié du mouvement de direction de la grue et du conteneur \label{fig_11}}
+\end{figure}
+
+
+Un schéma d’asservissement à deux boucles est proposé, figure 12*** :
+\begin{itemize}
+\item une boucle d’asservissement du chariot en position $Y_{\text{ch}}(p)$ ;
+\item une boucle d’asservissement de la position du conteneur $Y (p)$ (incomplète).
+\end{itemize}
+
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig_12}
+\caption{Schéma-blocs de l’asservissement de la position du conteneur \label{fig_12}}
+\end{figure}
+
+Notations :
+\begin{itemize}
+\item $Y C(p)$ est la consigne de déplacement de la charge ;
+\item $Y (p)$ le déplacement de la charge ;
+\item $Y C_{\text{ch}}(p)$ la consigne de déplacement du chariot ;
+\item $Y_{\text{ch}}(p)$ le déplacement du chariot ;
+\item $\theta(p)$ l’angle d’inclinaison de la charge ;
+\item $\theta_{\text{mes}}(p)$ la valeur mesurée par le capteur d’angle de la charge ;
+\item $Y_{\text{ch-mes}}(p)$ la valeur mesurée par le capteur de déplacement du chariot ;
+\item $Y_{\text{mes}}(p)$ l’image de la position $Y (p)$ du conteneur, issue d’une combinaison des mesures $\theta_{\text{mes}}(p)$ et $Y_{\text{ch-mes}}(p)$;
+\item $C_1(p)$ et $C_2(p)$ les fonctions de transfert des deux correcteurs ;
+\item $K_A = 50$ le gain de la chaine de puissance du moteur.
+\end{itemize}
+
+
+
+
+\begin{question}
+\label{q17}Compléter le bloc vide du schéma-bloc du document réponse figure B. Déterminer l’expression linéarisée de $Y_{\text{mes}}(p)$ en fonction de $\theta_{\text{mes}}(p)$ et de $Y_{\text{ch-mes}}(p)$, puis compléter le schéma-bloc du document réponse figure B
+pour réaliser la seconde boucle d’asservissement en $Y (p)$.
+Le schéma-bloc de la figure 12*** est simplifié et remplacé par celui de la figure 13***. Pour la suite, l’expression
+simplifiée $H_{\text{dir}}(p) = \dfrac{1}{1+Tp}$ est adoptée, où $T = \SI{0,67}{s}$.
+\end{question}
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig_13}
+\caption{Schéma-blocs simplifié de l’asservissement de la position du conteneur \label{fig_13}}
+\end{figure}
+
+
+
+\begin{question}\label{q18}Déterminer la fonction de transfert 
+$H_{\text{processus}}(p)$ et en déduire l’expression littérale de la fonction de
+transfert en boucle ouverte non corrigée $\text{FTBO}_{\text{nc}}(p)$ du schéma-bloc de la figure \ref{fig_13}. Tracer les diagrammes de
+Bode (asymptotiques et allure des diagrammes réels) de cette fonction de transfert en précisant les éléments
+caractéristiques (pentes, pulsations de cassure, gain statique). Le système en boucle fermée, pour $C_1(p) = 1$,
+est-t-il stable ? Est-il précis ?
+\end{question}
+
+
+Pour rappel, l’erreur s’écrit $\mu(t) = yc(t) - y(t)$.
+
+\begin{question}\label{q19}Déterminer la condition que doit vérifier $C_1(p)$ pour que l’erreur en réponse à un échelon en régime permanent soit nulle.
+\end{question}
+
+Pour la suite, le correcteur $C_1(p)=\dfrac{5p}{1+\dfrac{p}{100}}$ est adopté. 
+
+\begin{question}
+\label{q20}En déduire les diagrammes de Bode asymptotiques et l’allure des diagrammes de Bode réels de la fonction de transfert en boucle ouverte corrigée ($\text{FTBOc}(p)$), ainsi que les marges de phase et de gain. Pour
+le calcul des marges, la courbe réelle des gains pourra être approchée par le tracé asymptotique. Pour ce
+tracé, une attention particulière devra être apportée à l’emplacement de la courbe par rapport à l’axe \SI{0}{dB}, en précisant la (ou les) pulsation(s) de coupure à \SI{0}{dB}.
+\end{question}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig_14}
+\caption{Courbes de réponses temporelles obtenues par un asservissement de position classique \label{fig_14}}
+\end{figure}
+
+\begin{question}\label{q21}Les courbes de réponses indicielles figure \ref{fig_14} sont obtenues après réglage du correcteur $C_1(p)$, en boucle
+fermée et en réponse à un échelon de consigne d’amplitude 10 mètres. Conclure vis-à-vis du cahier des charges
+du système de commande.
+\end{question}
+
+\subsection{Élaboration d’une commande avec mise en forme de la consigne}
+
+\begin{obj}
+Mettre en forme la consigne de mouvement du chariot pour améliorer la réponse dynamique du
+conteneur.
+\end{obj}
+
+Une charge suspendue à un câble forme un système très peu amorti. L’asservissement classique est mal adapté
+car la consigne du chariot est élaborée a posteriori, à partir de l’erreur entre la consigne et la valeur atteinte.
+Un bon conducteur anticipe le balancement de la charge dans le pilotage du chariot. Cette observation conduit
+à utiliser un « shaper » permettant de mettre en forme la consigne du chariot à partir du déplacement voulu du
+conteneur (figure \ref{fig_15}).
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig_15}
+\caption{Implantation du shaper dans le schéma-bloc \label{fig_15}}
+\end{figure}
+
+Dans la gamme de pulsations étudiée et dans un souci de simplification, l’asservissement du chariot est supposé
+remplir parfaitement son rôle : $H_{\text{dir}}(p) = 1$. La fonction de transfert du processus est donnée :
+$$
+H_{\text{processus}}(p) = \dfrac{Y(p)}{Y_{\text{ch}}(p)}= \dfrac{g/L}{p^2 + g/L}.
+$$
+
+\begin{question}\label{q22}
+    Sans shaper, donner l’expression et dessiner en couleur (en précisant la légende) l’allure de la réponse
+temporelle $y(t)$ à un déplacement $y_{\text{ch}}(t)$ du chariot en échelon de \SI{5}{m}, en précisant les points caractéristiques de la
+courbe. Le tableau \ref{tab_04}  propose quelques transformées de Laplace usuelles si nécessaire. À quel instant
+faut-il déplacer à nouveau le chariot pour stabiliser le conteneur à \SI{10}{m} ? Tracer en couleur (en précisant la
+légende) l’allure de la réponse temporelle obtenue.
+\end{question}
+
+
+Le shaper retarde la moitié du signal de consigne d’un temps $\tau$ (figure \ref{fig_16}) : $y_{\text{ch}}(t) = \frac{1}{2} (y_c(t) + y_c(t - \tau))$.
+
+\begin{figure}
+\centering
+\includegraphics[width=\linewidth]{fig_16}
+\caption{Mise en forme du signal de consigne par le shaper \label{fig_16}}
+\end{figure}
+
+\begin{question}\label{q23}
+    Quelle valeur doit prendre $\tau$ pour annuler les oscillations de la charge en fin de mouvement ? Dessiner
+sur le même graphe les allures de $y_c(t)$, $y_{\text{ch}}(t)$, $y_{\text{ch}} (t)$ et $y(t)$  en indiquant les éléments caractéristiques.
+\end{question}
+
+\begin{question}\label{q24}
+    Déterminer la fonction de transfert du shaper $SH(p) = \dfrac{Y_{\text{ch}}(p)}{Y_c(p)}$. Montrer que le module de cette fonction
+s’annule pour certaines valeurs de la pulsation $\omega$ à déterminer et justifier le tracé de la figure \ref{fig_17}.
+\end{question}
+
+
+\begin{figure}
+\centering
+\includegraphics[width=\linewidth]{fig_17}
+\caption{Diagramme de Bode des gains du shaper \label{fig_17}}
+\end{figure}
+
+
+\begin{question}\label{q25}
+    Justifier l’allure des diagrammes de Bode réels des fonctions de transfert $Y (p)/Y C(p)$ avec et sans
+shaper, donnés figure \ref{fig_18}. Au regard de ces tracés fréquentiels, justifier qualitativement les réponses temporelles
+tracées en question \ref{q22}.
+\end{question}
+
+
+\begin{figure}
+\centering
+\includegraphics[width=\linewidth]{fig_18}
+\caption{Diagrammes de Bode du processus avec et sans shaper \label{fig_18}}
+\end{figure}
+
+En pratique, le système est soumis à des perturbations dues au vent, modélisées par une entrée $\indice{Y}{pert}(p)$ (voir figure \ref{fig_19}).
+
+\begin{figure}
+\centering
+\includegraphics[width=\linewidth]{fig_19}
+\caption{Structures de commande envisagées avec présence d’une perturbation \label{fig_19}}
+\end{figure}
+
+
+\begin{question}\label{q26}
+    Analyser qualitativement la sensibilité des deux lois de commandes à une perturbation en échelon, en
+considérant les critères de précision et de stabilité (rappel : l’erreur s’écrit $μ(t) = yc(t) − y(t)$). En déduire une
+analyse critique des deux solutions de commande au regard des critères du cahier des charges.
+\end{question}
+
+\section{Conclusion}
+
+
+
+\begin{question}\label{q27}
+    Pour chaque critère du cahier des charges dont l’extrait est donné tableau~\ref{tab_01}, déterminer si le niveau
+associé a pu être validé au cours de l’étude proposée.
+\end{question}
+
+\begin{table}
+\centering
+\includegraphics[width=\linewidth]{tab_03}
+\caption{Documentation technique : Schématisation des composants hydrauliques 
+\label{tab_03}}
+\end{table}
+
+\begin{table}
+\centering
+\includegraphics[width=\linewidth]{tab_04}
+\caption{Transformées de Laplace \label{tab_04}}
+\end{table}
