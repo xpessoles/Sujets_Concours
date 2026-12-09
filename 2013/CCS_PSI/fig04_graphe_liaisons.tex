@@ -1,0 +1,90 @@
+\begin{center}
+\begingroup
+\definecolor{grueGraphBlue}{RGB}{63,117,177}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  node/.style={
+    ellipse,
+    draw=grueGraphBlue!70!black,
+    fill=grueGraphBlue,
+    text=white,
+    font=\bfseries\small,
+    align=center,
+    line width=.8pt,
+    inner sep=2pt,
+    minimum height=8mm
+  },
+  link/.style={draw=black!75,line width=.8pt}
+]
+\coordinate (portique) at (0,0);
+\coordinate (poutreSup) at (0,-1.15);
+\coordinate (poutreGauche) at (-2.55,-2.35);
+\coordinate (poutreDroite) at (2.55,-2.35);
+\coordinate (supportUn) at (-4.2,-3.55);
+\coordinate (supportDeux) at (-1.4,-3.55);
+\coordinate (supportTrois) at (1.4,-3.55);
+\coordinate (supportQuatre) at (4.2,-3.55);
+\coordinate (roueUnUn) at (-5,-4.8);
+\coordinate (roueUnDeux) at (-3.5,-4.8);
+\coordinate (roueDeuxUn) at (-2.1,-4.8);
+\coordinate (roueDeuxDeux) at (-.6,-4.8);
+\coordinate (roueTroisUn) at (.6,-4.8);
+\coordinate (roueTroisDeux) at (2.1,-4.8);
+\coordinate (roueQuatreUn) at (3.5,-4.8);
+\coordinate (roueQuatreDeux) at (5,-4.8);
+\coordinate (sol) at (0,-6.6);
+\coordinate (solUn) at (-1.05,-6.4);
+\coordinate (solDeux) at (-.75,-6.28);
+\coordinate (solTrois) at (-.45,-6.22);
+\coordinate (solQuatre) at (-.15,-6.2);
+\coordinate (solCinq) at (.15,-6.2);
+\coordinate (solSix) at (.45,-6.22);
+\coordinate (solSept) at (.75,-6.28);
+\coordinate (solHuit) at (1.05,-6.4);
+
+\draw[link]
+  (portique) -- (poutreSup)
+  (poutreSup) -- (poutreGauche)
+  (poutreSup) -- (poutreDroite)
+  (poutreGauche) -- (supportUn)
+  (poutreGauche) -- (supportDeux)
+  (poutreDroite) -- (supportTrois)
+  (poutreDroite) -- (supportQuatre)
+  (supportUn) -- (roueUnUn)
+  (supportUn) -- (roueUnDeux)
+  (supportDeux) -- (roueDeuxUn)
+  (supportDeux) -- (roueDeuxDeux)
+  (supportTrois) -- (roueTroisUn)
+  (supportTrois) -- (roueTroisDeux)
+  (supportQuatre) -- (roueQuatreUn)
+  (supportQuatre) -- (roueQuatreDeux)
+  (roueUnUn) -- (solUn)
+  (roueUnDeux) -- (solDeux)
+  (roueDeuxUn) -- (solTrois)
+  (roueDeuxDeux) -- (solQuatre)
+  (roueTroisUn) -- (solCinq)
+  (roueTroisDeux) -- (solSix)
+  (roueQuatreUn) -- (solSept)
+  (roueQuatreDeux) -- (solHuit);
+
+\node[node,minimum width=2.3cm] at (portique) {Portique};
+\node[node,minimum width=2.8cm] at (poutreSup) {Poutre\\supérieure};
+\node[node,minimum width=3.8cm] at (poutreGauche) {Poutre inférieure\\gauche};
+\node[node,minimum width=3.8cm] at (poutreDroite) {Poutre inférieure\\droite};
+\node[node,minimum width=2.4cm] at (supportUn) {Support\\Galet 1};
+\node[node,minimum width=2.4cm] at (supportDeux) {Support\\Galet 2};
+\node[node,minimum width=2.4cm] at (supportTrois) {Support\\Galet 3};
+\node[node,minimum width=2.4cm] at (supportQuatre) {Support\\Galet 4};
+\node[node,minimum width=1.25cm] at (roueUnUn) {Roue\\11};
+\node[node,minimum width=1.25cm] at (roueUnDeux) {Roue\\12};
+\node[node,minimum width=1.25cm] at (roueDeuxUn) {Roue\\21};
+\node[node,minimum width=1.25cm] at (roueDeuxDeux) {Roue\\22};
+\node[node,minimum width=1.25cm] at (roueTroisUn) {Roue\\31};
+\node[node,minimum width=1.25cm] at (roueTroisDeux) {Roue\\32};
+\node[node,minimum width=1.25cm] at (roueQuatreUn) {Roue\\41};
+\node[node,minimum width=1.25cm] at (roueQuatreDeux) {Roue\\42};
+\node[node,minimum width=2.4cm] at (sol) {Sol};
+\end{tikzpicture}%
+}
+\endgroup
+\end{center}
